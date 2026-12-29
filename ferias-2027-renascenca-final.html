@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Férias 2027: descubra como conseguir mais dias de descanso</title>
+<style>
+:root{--green:#145b36;--green2:#0e482b;--yellow:#f6d84a;--weekend:#eef0ee;--ink:#202820;--muted:#66716a;--line:#dce2dc;--paper:#fff;--bg:#f7f8f5}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:Arial,Helvetica,sans-serif}
+#ferias-app{max-width:1180px;margin:0 auto;padding:24px 18px 30px}
+h1{font-size:clamp(25px,4vw,39px);line-height:1.12;margin:0 0 20px;font-weight:800;letter-spacing:-.7px}
+.intro{color:var(--muted);font-size:15px;line-height:1.5;margin:-8px 0 22px}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:14px;background:var(--bg);padding:17px;border-radius:12px;margin-bottom:20px}
+label{display:block;font-size:13px;font-weight:700;margin-bottom:7px}
+select{width:100%;height:46px;padding:0 12px;border:1px solid #cbd4cb;border-radius:7px;background:#fff;color:var(--ink);font-size:15px}
+.status{font-size:13px;color:var(--muted);margin:8px 0 0;min-height:18px}
+.legend{display:flex;flex-wrap:wrap;gap:15px;margin:18px 0 16px;font-size:13px;color:#465148}
+.key{display:inline-flex;align-items:center;gap:7px}.swatch{width:14px;height:14px;border-radius:3px;display:inline-block;border:1px solid #d5dbd5}.swatch.holiday{background:var(--green)}.swatch.leave{background:var(--yellow)}.swatch.weekend{background:var(--weekend)}
+.summary{padding:14px 16px;border:1px solid var(--line);border-radius:10px;margin-bottom:20px;background:#fff;font-size:14px;line-height:1.5}
+.summary strong{color:var(--green)}.summary .small{color:var(--muted);font-size:12px;margin-top:5px}
+.calendar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.month{border:1px solid var(--line);border-radius:10px;padding:12px;min-width:0}
+.month h2{font-size:16px;margin:0 0 10px;color:var(--green);font-weight:800}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.dow{text-align:center;font-size:10px;font-weight:700;color:#78827a;padding:3px 0 6px}
+.day{height:31px;display:flex;align-items:center;justify-content:center;border-radius:5px;font-size:12px;position:relative;background:#fff}
+.day.empty{background:transparent}.day.weekend{background:var(--weekend)}.day.holiday{background:var(--green);color:#fff;font-weight:700}.day.leave{background:var(--yellow);color:#252719;font-weight:800;outline:1px solid #e2c32f}
+.day .dot{position:absolute;width:4px;height:4px;border-radius:50%;bottom:3px;right:4px;background:currentColor;opacity:.8}
+.day[title]{cursor:help}
+.month-note{font-size:11px;color:var(--muted);margin-top:8px;line-height:1.35;min-height:15px}
+.month-holidays{list-style:none;padding:8px 0 0;margin:8px 0 0;border-top:1px solid var(--line);display:grid;gap:5px}
+.month-holidays li{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:5px;align-items:start;font-size:11px;line-height:1.3}
+.holiday-date{font-weight:800;color:var(--green);font-variant-numeric:tabular-nums}
+.holiday-name{color:var(--ink)}
+.holiday-kind{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.025em;white-space:nowrap}
+.month-no-holidays{font-size:11px;color:#929a93;margin:8px 0 0;padding-top:8px;border-top:1px solid var(--line)}
+
+.recommendations{margin-top:24px}.recommendations h2{font-size:20px;margin:0 0 10px}.rec-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.rec{border:1px solid var(--line);border-left:4px solid var(--yellow);border-radius:8px;padding:10px 12px;font-size:13px;line-height:1.45}.rec b{display:block;color:var(--green);font-size:14px;margin-bottom:2px}
+.note{font-size:12px;line-height:1.5;color:var(--muted);margin-top:20px;border-top:1px solid var(--line);padding-top:12px}
+.national-list{margin-top:28px}.national-list h2{font-size:20px;margin:0 0 12px}.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:9px}table{width:100%;border-collapse:collapse;font-size:13px;text-align:left}th,td{padding:10px 12px;border-bottom:1px solid var(--line)}th{background:#f1f4f0;color:#526056;font-size:11px;text-transform:uppercase;letter-spacing:.04em}tbody tr:last-child td{border-bottom:0}td:nth-child(1),td:nth-child(2){white-space:nowrap}.note a{color:var(--green);font-weight:700}.error{color:#8a3c22}.loading{opacity:.65}
+@media(max-width:850px){.calendar{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){#ferias-app{padding:18px 12px}.controls{grid-template-columns:1fr}.calendar{grid-template-columns:1fr 1fr;gap:8px}.month{padding:8px}.day{height:29px;font-size:11px}.month h2{font-size:14px}.rec-list{grid-template-columns:1fr}}
+@media(max-width:360px){.calendar{grid-template-columns:1fr}}
+</style>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Zalando+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style id="renascenca-editorial-style">
+:root{
+  color-scheme:light;
+  --green:#145b36;--green2:#0e482b;--yellow:#f6d84a;--weekend:#eef0ee;
+  --ink:#171717;--muted:#5f6670;--line:#d9dee7;--paper:#fff;--soft:#f5f7fa;
+  --blue:#0876df;--display:"Zalando Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0!important;background:#fff!important;color:var(--ink)!important}
+body{font-family:var(--body)!important;font-size:16px;line-height:1.55}
+#ferias-app{max-width:860px;margin:0 auto;padding:28px 22px 48px}
+h1,h2,h3{font-family:var(--display)!important;letter-spacing:-.025em;word-spacing:-.12em;color:#111}
+h1{font-size:clamp(29px,4.2vw,40px);line-height:1.12;font-weight:700;text-align:center;margin:0 auto 13px;max-width:760px}
+.intro{font-size:16px;line-height:1.55;color:#454b54;text-align:center;max-width:68ch;margin:0 auto 24px}
+.controls{background:#fff;border:0;border-top:2px solid #20242a;border-bottom:1px solid var(--line);border-radius:0;padding:20px 0 22px;gap:14px;margin:0 0 10px}
+.controls>div{background:#fff;border:1px solid #e3ded2;border-radius:12px;padding:12px 13px 10px;min-width:0}
+label{font-family:Arial,Helvetica,sans-serif;font-size:13px;font-weight:700;color:#252a31;margin-bottom:7px}
+select{font-family:Arial,Helvetica,sans-serif;background:#f4f1ea;color:#171717;border:1px solid #e3ded2;border-radius:9px;min-height:46px;height:46px;padding:10px 12px;font-size:15px;width:100%;box-shadow:none}
+select:focus{outline:2px solid rgba(8,118,223,.22);border-color:var(--blue)}
+.status{font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#646d78;min-height:18px;margin:7px 0 0}
+.legend{font-family:Arial,Helvetica,sans-serif;display:flex;flex-wrap:wrap;gap:12px 18px;margin:18px 0 14px;font-size:13px;color:#465148}
+.swatch{width:14px;height:14px;border-radius:2px;border:1px solid #d5dbd5}
+.summary{background:#fff;border:1px solid var(--line);border-left:3px solid var(--blue);border-radius:0;padding:13px 15px;margin:0 0 20px;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#252a31}
+.summary strong{color:var(--green)}.summary .small{font-size:12px;color:#646d78}
+.calendar{gap:12px}
+.month{background:#fff;border:1px solid #d9dee7;border-radius:2px;padding:12px;min-width:0}
+.month h2{font-size:17px;font-weight:700;color:#111;margin:0 0 10px;padding-bottom:8px;border-bottom:1px solid #e6e9ee}
+.grid{gap:3px}
+.dow{font-family:Arial,Helvetica,sans-serif;font-size:10px;color:#646d78;font-weight:700;padding:3px 0 6px}
+.day{font-family:Arial,Helvetica,sans-serif;height:32px;border-radius:2px;font-size:12px;color:#252a31}
+.day.weekend{background:#eef0ee}
+.day.holiday{background:#145b36;color:#fff;font-weight:700}
+.day.leave{background:#f6d84a;color:#202020;font-weight:800;outline:1px solid #e2c32f}
+.recommendations{margin-top:27px;padding-top:17px;border-top:2px solid #20242a}
+.recommendations h2,.national-list h2{font-size:23px;font-weight:700;color:#111;margin:0 0 12px}
+.rec-list{gap:10px}
+.rec{background:#fff;border:1px solid #d9dee7;border-left:3px solid #f6d84a;border-radius:2px;padding:12px 13px;font-family:Arial,Helvetica,sans-serif;font-size:13px;color:#252a31}
+.rec b{font-size:14px;color:#145b36}
+.national-list{margin-top:28px;padding-top:18px;border-top:2px solid #20242a}
+.table-wrap{border:1px solid #d9dee7;border-radius:2px}
+table{font-family:Arial,Helvetica,sans-serif;font-size:13px}
+th{background:#f5f7fa;color:#555e69;font-size:11px;letter-spacing:.035em}
+th,td{padding:10px 12px;border-bottom:1px solid #e6e9ee}
+.note{font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.6;color:#59616c;border-top:1px solid #d9dee7;padding-top:15px;margin-top:24px}
+.note a{color:#0876df}
+:focus-visible{outline:2px solid #0876df;outline-offset:3px}
+@media(prefers-color-scheme:dark){html,body{background:#fff!important;color:#171717!important}}
+@media(max-width:640px){#ferias-app{padding:22px 16px 36px}.controls{grid-template-columns:1fr;padding:17px 0 19px}.calendar{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.month{padding:8px}.day{height:30px;font-size:11px}.month h2{font-size:15px}.rec-list{grid-template-columns:1fr}}
+@media(max-width:380px){.calendar{grid-template-columns:1fr 1fr}.legend{gap:9px 12px}}
+</style>
+
+</head>
+<body>
+<main id="ferias-app">
+  <h1>Férias 2027: descubra como conseguir mais dias de descanso</h1>
+  <p class="intro">Escolha o distrito e o concelho onde trabalha para ver os feriados aplicáveis e os dias de férias que podem prolongar os períodos de descanso.</p>
+  <section class="controls" aria-label="Localização">
+    <div><label for="district">Distrito / região autónoma</label><select id="district"><option value="">A carregar distritos…</option></select></div>
+    <div><label for="municipality">Concelho</label><select id="municipality" disabled><option value="">Escolha primeiro o distrito</option></select></div>
+  </section>
+  <p id="status" class="status" aria-live="polite">A carregar distritos…</p>
+  <div class="legend" aria-label="Legenda">
+    <span class="key"><i class="swatch holiday"></i> Feriado</span>
+    <span class="key"><i class="swatch leave"></i> Dia recomendado para férias</span>
+    <span class="key"><i class="swatch weekend"></i> Fim de semana</span>
+  </div>
+  <div id="summary" class="summary">Selecione o distrito e o concelho para apresentar o calendário de 2027.</div>
+  <section id="calendar" class="calendar" aria-label="Calendário anual de 2027"></section>
+  <section class="recommendations"><h2>Oportunidades para prolongar o descanso</h2><div id="recommendations" class="rec-list"></div></section>
+  <section class="national-list"><h2>Feriados nacionais e Carnaval em 2027</h2><div class="table-wrap"><table><thead><tr><th>Data</th><th>Dia da semana</th><th>Feriado</th><th>Tipo</th></tr></thead><tbody>
+<tr><td>1 de janeiro</td><td>sexta-feira</td><td><strong>Ano Novo</strong></td><td>Nacional obrigatório</td></tr>
+<tr><td>9 de fevereiro</td><td>terça-feira</td><td><strong>Carnaval</strong></td><td>Facultativo</td></tr>
+<tr><td>26 de março</td><td>sexta-feira</td><td><strong>Sexta-feira Santa</strong></td><td>Nacional obrigatório</td></tr>
+<tr><td>28 de março</td><td>domingo</td><td><strong>Domingo de Páscoa</strong></td><td>Nacional obrigatório</td></tr>
+<tr><td>25 de abril</td><td>domingo</td><td><strong>Dia da Liberdade</strong></td><td>Nacional obrigatório</td></tr>
+<tr><td>1 de maio</td><td>sábado</td><td><strong>Dia do Trabalhador</strong></td><td>Nacional obrigatório</td></tr>
+<tr><td>27 de maio</td><td>quinta-feira</td><td><strong>Corpo de Deus</strong></td><td>Nacional obrigatório</td></tr>
+<tr><td>10 de junho</td><td>quinta-feira</td><td><strong>Dia de Portugal</strong></td><td>Nacional obrigatório</td></tr>
+<tr><td>15 de agosto</td><td>domingo</td><td><strong>Assunção de Nossa Senhora</strong></td><td>Nacional obrigatório</td></tr>
+<tr><td>5 de outubro</td><td>terça-feira</td><td><strong>Implantação da República</strong></td><td>Nacional obrigatório</td></tr>
+<tr><td>1 de novembro</td><td>segunda-feira</td><td><strong>Dia de Todos-os-Santos</strong></td><td>Nacional obrigatório</td></tr>
+<tr><td>1 de dezembro</td><td>quarta-feira</td><td><strong>Restauração da Independência</strong></td><td>Nacional obrigatório</td></tr>
+<tr><td>8 de dezembro</td><td>quarta-feira</td><td><strong>Imaculada Conceição</strong></td><td>Nacional obrigatório</td></tr>
+<tr><td>25 de dezembro</td><td>sábado</td><td><strong>Natal</strong></td><td>Nacional obrigatório</td></tr>
+</tbody></table></div></section>
+<p class="note">Cada concelho de Portugal tem um feriado municipal por ano, que é fixado pela Câmara Municipal. No setor privado, o feriado é facultativo, tal como o Carnaval, nos termos do artigo 235.º do Código do Trabalho. <a href="https://diariodarepublica.pt/dr/legislacao-consolidada/lei/2009-34546475-73982045" target="_blank" rel="noopener">Consultar o artigo 235.º do Código do Trabalho no Diário da República.</a><br><br>Se o feriado municipal calhar a um sábado ou a um domingo, não passa automaticamente para outro dia.<br><br>Os feriados nacionais obrigatórios são apresentados a verde escuro; os dias de férias sugeridos, a amarelo; e os fins de semana, a cinzento claro. Os feriados regionais são aplicados aos Açores e à Madeira. Os dias amarelos são sugestões automáticas de ponte, não uma marcação efetiva de férias. Calendário calculado para trabalhadores com horário de segunda a sexta-feira.</p>
+</main>
+<script>
+(() => {
+const $=id=>document.getElementById(id);
+const months=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const weekdays=['S','T','Q','Q','S','S','D'];
+const districtMunicipalities = {"Açores":["Angra do Heroísmo","Calheta (Açores)","Corvo","Horta","Lagoa (São Miguel)","Lajes das Flores","Lajes do Pico","Madalena","Nordeste","Ponta Delgada","Povoação","Ribeira Grande","Santa Cruz da Graciosa","Santa Cruz das Flores","São Roque do Pico","Velas","Vila da Praia da Vitória","Vila do Porto","Vila Franca do Campo"],"Aveiro":["Águeda","Albergaria-a-Velha","Anadia","Arouca","Aveiro","Castelo de Paiva","Espinho","Estarreja","Ílhavo","Mealhada","Murtosa","Oliveira de Azeméis","Oliveira do Bairro","Ovar","Santa Maria da Feira","São João da Madeira","Sever do Vouga","Vagos","Vale de Cambra"],"Beja":["Aljustrel","Almodôvar","Alvito","Barrancos","Beja","Castro Verde","Cuba","Ferreira do Alentejo","Mértola","Moura","Odemira","Ourique","Serpa","Vidigueira"],"Braga":["Amares","Barcelos","Braga","Cabeceiras de Basto","Celorico de Basto","Esposende","Fafe","Guimarães","Póvoa de Lanhoso","Terras de Bouro","Vieira do Minho","Vila Nova de Famalicão","Vila Verde","Vizela"],"Bragança":["Alfândega da Fé","Bragança","Carrazeda de Ansiães","Freixo de Espada à Cinta","Macedo de Cavaleiros","Miranda do Douro","Mirandela","Mogadouro","Torre de Moncorvo","Vila Flor","Vimioso","Vinhais"],"Castelo Branco":["Belmonte","Castelo Branco","Covilhã","Fundão","Idanha-a-Nova","Oleiros","Penamacor","Proença-a-Nova","Sertã","Vila de Rei","Vila Velha de Ródão"],"Coimbra":["Arganil","Cantanhede","Coimbra","Condeixa-a-Nova","Figueira da Foz","Góis","Lousã","Mira","Miranda do Corvo","Montemor-o-Velho","Oliveira do Hospital","Pampilhosa da Serra","Penacova","Penela","Soure","Tábua","Vila Nova de Poiares"],"Évora":["Alandroal","Arraiolos","Borba","Estremoz","Évora","Montemor-o-Novo","Mora","Mourão","Portel","Redondo","Reguengos de Monsaraz","Vendas Novas","Viana do Alentejo","Vila Viçosa"],"Faro":["Albufeira","Alcoutim","Aljezur","Castro Marim","Faro","Lagoa","Lagos","Loulé","Monchique","Olhão","Portimão","São Brás de Alportel","Silves","Tavira","Vila do Bispo","Vila Real de Santo António"],"Guarda":["Aguiar da Beira","Almeida","Celorico da Beira","Figueira de Castelo Rodrigo","Fornos de Algodres","Gouveia","Guarda","Manteigas","Mêda","Pinhel","Sabugal","Seia","Trancoso","Vila Nova de Foz Côa"],"Leiria":["Alcobaça","Alvaiázere","Ansião","Batalha","Bombarral","Caldas da Rainha","Castanheira de Pêra","Figueiró dos Vinhos","Leiria","Marinha Grande","Nazaré","Óbidos","Pedrógão Grande","Peniche","Pombal","Porto de Mós"],"Lisboa":["Alenquer","Amadora","Arruda dos Vinhos","Azambuja","Cadaval","Cascais","Lisboa","Loures","Lourinhã","Mafra","Odivelas","Oeiras","Sintra","Sobral de Monte Agraço","Torres Vedras","Vila Franca de Xira"],"Madeira":["Calheta (Madeira)","Câmara de Lobos","Funchal","Machico","Ponta do Sol","Porto Moniz","Porto Santo","Ribeira Brava","Santa Cruz","Santana","São Vicente"],"Portalegre":["Alter do Chão","Arronches","Avis","Campo Maior","Castelo de Vide","Crato","Elvas","Fronteira","Gavião","Marvão","Monforte","Nisa","Ponte de Sor","Portalegre","Sousel"],"Porto":["Amarante","Baião","Felgueiras","Gondomar","Lousada","Maia","Marco de Canaveses","Matosinhos","Paços de Ferreira","Paredes","Penafiel","Porto","Póvoa de Varzim","Santo Tirso","Trofa","Valongo","Vila do Conde","Vila Nova de Gaia"],"Santarém":["Abrantes","Alcanena","Almeirim","Alpiarça","Benavente","Cartaxo","Chamusca","Constância","Coruche","Entroncamento","Ferreira do Zêzere","Golegã","Mação","Ourém","Rio Maior","Salvaterra de Magos","Santarém","Sardoal","Tomar","Torres Novas","Vila Nova da Barquinha"],"Setúbal":["Alcácer do Sal","Alcochete","Almada","Barreiro","Grândola","Moita","Montijo","Palmela","Santiago do Cacém","Seixal","Sesimbra","Setúbal","Sines"],"Viana do Castelo":["Arcos de Valdevez","Caminha","Melgaço","Monção","Paredes de Coura","Ponte da Barca","Ponte de Lima","Valença","Viana do Castelo","Vila Nova de Cerveira"],"Vila Real":["Alijó","Boticas","Chaves","Mesão Frio","Mondim de Basto","Montalegre","Murça","Peso da Régua","Ribeira de Pena","Sabrosa","Santa Marta de Penaguião","Valpaços","Vila Pouca de Aguiar","Vila Real"],"Viseu":["Armamar","Carregal do Sal","Castro Daire","Cinfães","Lamego","Mangualde","Moimenta da Beira","Mortágua","Nelas","Oliveira de Frades","Penalva do Castelo","Penedono","Resende","Santa Comba Dão","São João da Pesqueira","São Pedro do Sul","Sátão","Sernancelhe","Tabuaço","Tarouca","Tondela","Vila Nova de Paiva","Viseu","Vouzela"]};
+const districts = ["Açores", "Aveiro", "Beja", "Braga", "Bragança", "Castelo Branco", "Coimbra", "Évora", "Faro", "Guarda", "Leiria", "Lisboa", "Madeira", "Portalegre", "Porto", "Santarém", "Setúbal", "Viana do Castelo", "Vila Real", "Viseu"];
+// Feriados nacionais obrigatórios em 2027 (Código do Trabalho, art. 234.º).
+const national={
+ '2027-01-01':'Ano Novo','2027-03-26':'Sexta-feira Santa','2027-03-28':'Domingo de Páscoa',
+ '2027-04-25':'Dia da Liberdade','2027-05-01':'Dia do Trabalhador','2027-05-27':'Corpo de Deus',
+ '2027-06-10':'Dia de Portugal, de Camões e das Comunidades Portuguesas','2027-08-15':'Assunção de Nossa Senhora',
+ '2027-10-05':'Implantação da República','2027-11-01':'Dia de Todos os Santos','2027-12-01':'Restauração da Independência',
+ '2027-12-08':'Imaculada Conceição','2027-12-25':'Natal'
+};
+const optionalHolidays={'2027-02-09':'Carnaval (feriado facultativo)'};
+const regional={
+ 'Região Autónoma dos Açores':{'2027-05-17':'Dia da Região Autónoma dos Açores'},
+ 'Região Autónoma da Madeira':{'2027-04-02':'Dia da Autonomia da Madeira','2027-07-01':'Dia da Região e das Comunidades Madeirenses','2027-12-26':'Primeira Oitava'}
+};
+// Feriados municipais de 2027: lista integral fornecida para este projeto (308 concelhos).
+const municipalHolidays={"Óbidos":{"date":"2027-01-11","reason":"Tomada de Óbidos aos mouros"},"Cadaval":{"date":"2027-01-13","reason":"Restauração do município"},"Viana do Alentejo":{"date":"2027-01-13","reason":"Restauração do município"},"Vila Nova de Poiares":{"date":"2027-01-13","reason":"Restauração do município"},"Elvas":{"date":"2027-01-14","reason":"Batalha das Linhas de Elvas"},"Santa Cruz":{"date":"2027-01-15","reason":"Santo Amaro"},"Santa Maria da Feira":{"date":"2027-01-20","reason":"São Sebastião"},"São Vicente":{"date":"2027-01-22","reason":"São Vicente"},"Vila do Bispo":{"date":"2027-01-22","reason":"São Vicente"},"Mourão":{"date":"2027-02-02","reason":"Nossa Senhora das Candeias"},"Aguiar da Beira":{"date":"2027-02-10","reason":"Restauração do concelho"},"Valença":{"date":"2027-02-18","reason":"São Teotónio"},"Tomar":{"date":"2027-03-01","reason":"Fundação do Castelo Templário"},"Vila Nova de Paiva":{"date":"2027-03-02","reason":"Estabelecimento e denominação da sede de concelho"},"Manteigas":{"date":"2027-03-04","reason":"Foral de D. Manuel I, em 1514"},"Ferreira do Alentejo":{"date":"2027-03-05","reason":"Outorgação do foral manuelino"},"Montemor-o-Novo":{"date":"2027-03-08","reason":"São João de Deus"},"Monção":{"date":"2027-03-12","reason":"Foral de D. Afonso III, em 1261"},"Póvoa de Lanhoso":{"date":"2027-03-19","reason":"São José"},"Santarém":{"date":"2027-03-19","reason":"São José"},"Torre de Moncorvo":{"date":"2027-03-19","reason":"São José"},"Vizela":{"date":"2027-03-19","reason":"Criação do concelho, em 1998"},"Avis":{"date":"2027-03-29","reason":"Segunda-feira de Páscoa"},"Borba":{"date":"2027-03-29","reason":"Segunda-feira de Páscoa"},"Caminha":{"date":"2027-03-29","reason":"Segunda-feira de Páscoa"},"Campo Maior":{"date":"2027-03-29","reason":"Segunda-feira de Páscoa"},"Castelo de Vide":{"date":"2027-03-29","reason":"Nossa Senhora da Luz"},"Constância":{"date":"2027-03-29","reason":"Nossa Senhora da Boa Viagem"},"Crato":{"date":"2027-03-29","reason":"São Gregório"},"Cuba":{"date":"2027-03-29","reason":"Segunda-feira de Páscoa"},"Freixo de Espada à Cinta":{"date":"2027-03-29","reason":"Segunda-feira de Páscoa"},"Ílhavo":{"date":"2027-03-29","reason":"Segunda-feira de Páscoa"},"Mação":{"date":"2027-03-29","reason":"Segunda-feira de Páscoa"},"Mora":{"date":"2027-03-29","reason":"Segunda-feira de Páscoa"},"Nisa":{"date":"2027-03-29","reason":"Nossa Senhora da Graça"},"Penamacor":{"date":"2027-03-29","reason":"Segunda-feira de Páscoa"},"Ponte de Sor":{"date":"2027-03-29","reason":"Segunda-feira de Páscoa"},"Portel":{"date":"2027-03-29","reason":"Segunda-feira de Páscoa"},"Redondo":{"date":"2027-03-29","reason":"Segunda-feira de Páscoa"},"Sousel":{"date":"2027-03-29","reason":"Nossa Senhora do Carmo da Serra de São Miguel"},"Serpa":{"date":"2027-03-30","reason":"Nossa Senhora de Guadalupe"},"Alpiarça":{"date":"2027-04-02","reason":"Criação do município"},"Alandroal":{"date":"2027-04-05","reason":"Segunda-feira de Pascoela (Nossa Senhora da Boa Nova)"},"Monforte":{"date":"2027-04-05","reason":"Segunda-feira de Pascoela (Nossa Senhora dos Prazeres)"},"Sabugal":{"date":"2027-04-05","reason":"Segunda-feira de Pascoela (Nossa Senhora dos Prazeres / Nossa Senhora da Graça)"},"Fronteira":{"date":"2027-04-06","reason":"Batalha dos Atoleiros"},"Pampilhosa da Serra":{"date":"2027-04-10","reason":"Carta de privilégios de D. João I, em 1385"},"Tábua":{"date":"2027-04-10","reason":"Restauração da Comarca"},"Lagoa (Açores)":{"date":"2027-04-11","reason":"Elevação a vila e sede de concelho, em 1522"},"Idanha-a-Nova":{"date":"2027-04-12","reason":"Nossa Senhora do Almortão"},"Castelo Branco":{"date":"2027-04-13","reason":"Nossa Senhora de Mércoles"},"Velas":{"date":"2027-04-23","reason":"São Jorge"},"Belmonte":{"date":"2027-04-26","reason":"Primeira missa no Brasil"},"Arouca":{"date":"2027-05-02","reason":"Rainha Santa Mafalda"},"Barcelos":{"date":"2027-05-03","reason":"Santa Cruz"},"Ponta Delgada":{"date":"2027-05-03","reason":"Senhor Santo Cristo dos Milagres"},"Sernancelhe":{"date":"2027-05-03","reason":"Festa de N.ª Sr.ª ao Pé da Cruz"},"Sesimbra":{"date":"2027-05-04","reason":"Nosso Senhor Jesus das Chagas"},"Alcanena":{"date":"2027-05-06","reason":"Quinta-feira da Ascensão"},"Alenquer":{"date":"2027-05-06","reason":"Quinta-feira da Ascensão"},"Almeirim":{"date":"2027-05-06","reason":"Quinta-feira da Ascensão"},"Alter do Chão":{"date":"2027-05-06","reason":"Quinta-feira da Ascensão"},"Alvito":{"date":"2027-05-06","reason":"Quinta-feira da Ascensão"},"Anadia":{"date":"2027-05-06","reason":"Quinta-feira da Ascensão"},"Ansião":{"date":"2027-05-06","reason":"Quinta-feira da Ascensão"},"Arraiolos":{"date":"2027-05-06","reason":"Quinta-feira da Ascensão"},"Arruda dos Vinhos":{"date":"2027-05-06","reason":"Quinta-feira da Ascensão"},"Azambuja":{"date":"2027-05-06","reason":"Quinta-feira da Ascensão"},"Beja":{"date":"2027-05-06","reason":"Quinta-feira da Ascensão"},"Benavente":{"date":"2027-05-06","reason":"Quinta-feira da Ascensão"},"Cartaxo":{"date":"2027-05-06","reason":"Quinta-feira da Ascensão"},"Chamusca":{"date":"2027-05-06","reason":"Quinta-feira da Ascensão"},"Estremoz":{"date":"2027-05-06","reason":"Quinta-feira da Ascensão"},"Golegã":{"date":"2027-05-06","reason":"Quinta-feira da Ascensão"},"Loulé":{"date":"2027-05-06","reason":"Quinta-feira da Ascensão"},"Mafra":{"date":"2027-05-06","reason":"Quinta-feira da Ascensão"},"Marinha Grande":{"date":"2027-05-06","reason":"Quinta-feira da Ascensão"},"Mealhada":{"date":"2027-05-06","reason":"Quinta-feira da Ascensão"},"Melgaço":{"date":"2027-05-06","reason":"Quinta-feira da Ascensão"},"Monchique":{"date":"2027-05-06","reason":"Quinta-feira da Ascensão"},"Mortágua":{"date":"2027-05-06","reason":"Quinta-feira da Ascensão"},"Oliveira do Bairro":{"date":"2027-05-06","reason":"Quinta-feira da Ascensão"},"Salvaterra de Magos":{"date":"2027-05-06","reason":"Quinta-feira da Ascensão"},"Santa Comba Dão":{"date":"2027-05-06","reason":"Quinta-feira da Ascensão"},"Sobral de Monte Agraço":{"date":"2027-05-06","reason":"Quinta-feira da Ascensão"},"Torres Novas":{"date":"2027-05-06","reason":"Quinta-feira da Ascensão"},"Vidigueira":{"date":"2027-05-06","reason":"Quinta-feira da Ascensão"},"Vila Franca de Xira":{"date":"2027-05-06","reason":"Quinta-feira da Ascensão"},"Machico":{"date":"2027-05-08","reason":"Criação da Capitania de Machico"},"Murça":{"date":"2027-05-08","reason":"Foral de D. Sancho II, em 1224"},"Aveiro":{"date":"2027-05-12","reason":"Santa Joana Princesa"},"Vila Real de Santo António":{"date":"2027-05-13","reason":"Fundação da vila, em 1776"},"Vouzela":{"date":"2027-05-14","reason":"São Frei Gil"},"Caldas da Rainha":{"date":"2027-05-15","reason":"Fundação da localidade pela rainha D. Leonor"},"Fafe":{"date":"2027-05-16","reason":"Feiras Francas"},"Vila Pouca de Aguiar":{"date":"2027-05-16","reason":"Foral manuelino de Aguiar da Pena, em 1517"},"Águeda":{"date":"2027-05-17","reason":"Segunda-feira de Pentecostes (Festa de São Geraldo)"},"Vagos":{"date":"2027-05-17","reason":"Segunda-feira de Pentecostes (Divino Espírito Santo)"},"Matosinhos":{"date":"2027-05-18","reason":"Terça-feira de Pentecostes"},"Vinhais":{"date":"2027-05-20","reason":"Foral de D. Afonso III, em 1253"},"Vila Nova de Foz Côa":{"date":"2027-05-21","reason":"Outorgação do foral de D. Dinis"},"Leiria":{"date":"2027-05-22","reason":"Criação da diocese de Leiria (1545)"},"Celorico da Beira":{"date":"2027-05-23","reason":"Nascimento de Sacadura Cabral"},"Portalegre":{"date":"2027-05-23","reason":"Elevação a cidade (1550)"},"Mirandela":{"date":"2027-05-25","reason":"Outorgação do Foral de D. Afonso III (1250)"},"Santana":{"date":"2027-05-25","reason":"Criação do concelho, em 1835"},"Trancoso":{"date":"2027-05-29","reason":"Batalha de São Marcos (1385)"},"Miranda do Corvo":{"date":"2027-06-01","reason":"Nascimento de José Joaquim Pereira Falcão"},"Palmela":{"date":"2027-06-01","reason":"Atribuição do foral manuelino"},"São Brás de Alportel":{"date":"2027-06-01","reason":"Elevação a município"},"Oeiras":{"date":"2027-06-07","reason":"Criação do município"},"Montalegre":{"date":"2027-06-09","reason":"Foral de D. Afonso III, em 1273"},"Aljustrel":{"date":"2027-06-13","reason":"Santo António"},"Alvaiázere":{"date":"2027-06-13","reason":"Santo António"},"Amares":{"date":"2027-06-13","reason":"Santo António"},"Cascais":{"date":"2027-06-13","reason":"Santo António"},"Estarreja":{"date":"2027-06-13","reason":"Santo António"},"Ferreira do Zêzere":{"date":"2027-06-13","reason":"Santo António"},"Lisboa":{"date":"2027-06-13","reason":"Santo António"},"Proença-a-Nova":{"date":"2027-06-13","reason":"Santo António"},"Reguengos de Monsaraz":{"date":"2027-06-13","reason":"Santo António"},"Vale de Cambra":{"date":"2027-06-13","reason":"Santo António"},"Vila Nova da Barquinha":{"date":"2027-06-13","reason":"Santo António"},"Vila Nova de Famalicão":{"date":"2027-06-13","reason":"Santo António"},"Vila Real":{"date":"2027-06-13","reason":"Santo António"},"Vila Verde":{"date":"2027-06-13","reason":"Santo António"},"Abrantes":{"date":"2027-06-14","reason":"Elevação a cidade"},"Espinho":{"date":"2027-06-16","reason":"Elevação a cidade"},"Olhão":{"date":"2027-06-16","reason":"Revolta de Olhão contra os Franceses"},"Corvo":{"date":"2027-06-20","reason":"Elevação a vila e sede de concelho"},"Ourém":{"date":"2027-06-20","reason":"Elevação a cidade"},"Alcácer do Sal":{"date":"2027-06-24","reason":"São João Baptista"},"Alcochete":{"date":"2027-06-24","reason":"São João Baptista"},"Almada":{"date":"2027-06-24","reason":"São João Baptista"},"Almodôvar":{"date":"2027-06-24","reason":"São João Baptista"},"Angra do Heroísmo":{"date":"2027-06-24","reason":"São João Baptista"},"Armamar":{"date":"2027-06-24","reason":"São João Baptista"},"Arronches":{"date":"2027-06-24","reason":"São João Baptista"},"Braga":{"date":"2027-06-24","reason":"São João Baptista"},"Calheta (Madeira)":{"date":"2027-06-24","reason":"Dia do Concelho (São João)"},"Castelo de Paiva":{"date":"2027-06-24","reason":"São João Baptista"},"Castro Marim":{"date":"2027-06-24","reason":"São João Baptista"},"Cinfães":{"date":"2027-06-24","reason":"São João Baptista"},"Figueira da Foz":{"date":"2027-06-24","reason":"São João Baptista"},"Figueiró dos Vinhos":{"date":"2027-06-24","reason":"São João Baptista"},"Guimarães":{"date":"2027-06-24","reason":"Batalha de São Mamede"},"Horta":{"date":"2027-06-24","reason":"São João Baptista"},"Lourinhã":{"date":"2027-06-24","reason":"São João Baptista"},"Lousã":{"date":"2027-06-24","reason":"São João Baptista"},"Mértola":{"date":"2027-06-24","reason":"São João Baptista"},"Moimenta da Beira":{"date":"2027-06-24","reason":"São João Baptista"},"Moura":{"date":"2027-06-24","reason":"São João Baptista"},"Nelas":{"date":"2027-06-24","reason":"São João Baptista"},"Porto":{"date":"2027-06-24","reason":"São João Baptista"},"Porto Santo":{"date":"2027-06-24","reason":"São João (Dia do Concelho)"},"Santa Cruz das Flores":{"date":"2027-06-24","reason":"São João Baptista"},"São João da Pesqueira":{"date":"2027-06-24","reason":"São João Baptista"},"Sertã":{"date":"2027-06-24","reason":"São Nuno de Santa Maria"},"Tabuaço":{"date":"2027-06-24","reason":"São João Baptista"},"Tavira":{"date":"2027-06-24","reason":"São João Baptista"},"Valongo":{"date":"2027-06-24","reason":"São João Baptista"},"Vila do Conde":{"date":"2027-06-24","reason":"São João Baptista"},"Vila do Porto":{"date":"2027-06-24","reason":"São João Baptista"},"Vila Franca do Campo":{"date":"2027-06-24","reason":"São João Baptista"},"Vila Nova de Gaia":{"date":"2027-06-24","reason":"São João Baptista"},"Barreiro":{"date":"2027-06-28","reason":"Elevação a cidade"},"Alfândega da Fé":{"date":"2027-06-29","reason":"São Pedro"},"Bombarral":{"date":"2027-06-29","reason":"São Pedro"},"Castro Daire":{"date":"2027-06-29","reason":"São Pedro"},"Castro Verde":{"date":"2027-06-29","reason":"São Pedro"},"Évora":{"date":"2027-06-29","reason":"São Pedro"},"Felgueiras":{"date":"2027-06-29","reason":"São Pedro"},"Lajes do Pico":{"date":"2027-06-29","reason":"São Pedro, padroeiro do concelho"},"Macedo de Cavaleiros":{"date":"2027-06-29","reason":"São Pedro"},"Montijo":{"date":"2027-06-29","reason":"São Pedro"},"Penedono":{"date":"2027-06-29","reason":"São Pedro"},"Porto de Mós":{"date":"2027-06-29","reason":"São Pedro"},"Póvoa de Varzim":{"date":"2027-06-29","reason":"São Pedro"},"Ribeira Brava":{"date":"2027-06-29","reason":"São Pedro"},"Ribeira Grande":{"date":"2027-06-29","reason":"São Pedro"},"São Pedro do Sul":{"date":"2027-06-29","reason":"São Pedro"},"Seixal":{"date":"2027-06-29","reason":"São Pedro"},"Sintra":{"date":"2027-06-29","reason":"São Pedro"},"Almeida":{"date":"2027-07-02","reason":"Combates de 2 de julho de 1663 (Guerra da Restauração)"},"Seia":{"date":"2027-07-03","reason":"Elevação a cidade"},"Castanheira de Pêra":{"date":"2027-07-04","reason":"Criação do concelho, em 1914"},"Coimbra":{"date":"2027-07-04","reason":"Rainha Santa Isabel"},"Figueira de Castelo Rodrigo":{"date":"2027-07-07","reason":"Batalha de Salgadela (1664)"},"Amarante":{"date":"2027-07-08","reason":"Elevação a cidade"},"Chaves":{"date":"2027-07-08","reason":"Defesa de Chaves na 2.ª incursão monárquica (1912)"},"Miranda do Douro":{"date":"2027-07-10","reason":"Elevação a cidade"},"Arcos de Valdevez":{"date":"2027-07-11","reason":"São Bento"},"Santo Tirso":{"date":"2027-07-11","reason":"São Bento"},"Maia":{"date":"2027-07-12","reason":"Nossa Senhora do Bom Despacho"},"Penacova":{"date":"2027-07-17","reason":"Nascimento de António José de Almeida"},"Nordeste":{"date":"2027-07-18","reason":"Elevação a vila, em 1514"},"Carregal do Sal":{"date":"2027-07-19","reason":"Nossa Senhora das Febres"},"Lajes das Flores":{"date":"2027-07-19","reason":"Nossa Senhora do Rosário"},"Paredes":{"date":"2027-07-19","reason":"Divino Salvador"},"Madalena":{"date":"2027-07-22","reason":"Santa Maria Madalena"},"Porto Moniz":{"date":"2027-07-22","reason":"Santa Maria Madalena"},"Condeixa-a-Nova":{"date":"2027-07-24","reason":"Santa Cristina"},"Pedrógão Grande":{"date":"2027-07-24","reason":"Dia do Município"},"Cantanhede":{"date":"2027-07-25","reason":"São Tiago"},"Celorico de Basto":{"date":"2027-07-25","reason":"São Tiago"},"Mira":{"date":"2027-07-25","reason":"São Tomé"},"Mondim de Basto":{"date":"2027-07-25","reason":"São Tiago"},"Ovar":{"date":"2027-07-25","reason":"São Cristóvão"},"Santiago do Cacém":{"date":"2027-07-25","reason":"São Tiago"},"Loures":{"date":"2027-07-26","reason":"Criação do município"},"Lousada":{"date":"2027-07-26","reason":"Nosso Senhor dos Aflitos"},"Santa Marta de Penaguião":{"date":"2027-07-29","reason":"Santa Marta, padroeira da Região Demarcada do Douro"},"Peniche":{"date":"2027-08-02","reason":"Nossa Senhora da Boa Viagem"},"Gouveia":{"date":"2027-08-09","reason":"Nosso Senhor do Calvário"},"Oleiros":{"date":"2027-08-09","reason":"Santa Margarida"},"Oliveira de Azeméis":{"date":"2027-08-09","reason":"Nossa Senhora de La Salette"},"Santa Cruz da Graciosa":{"date":"2027-08-09","reason":"Senhor Santo Cristo dos Milagres"},"Paredes de Coura":{"date":"2027-08-10","reason":"São Lourenço"},"Vimioso":{"date":"2027-08-10","reason":"São Lourenço"},"Praia da Vitória":{"date":"2027-08-11","reason":"Batalha da Praia da Vitória, em 1829"},"Góis":{"date":"2027-08-13","reason":"Doação de Góis a Anaia Vestrares"},"Batalha":{"date":"2027-08-14","reason":"Batalha de Aljubarrota"},"Albergaria-a-Velha":{"date":"2027-08-16","reason":"Segunda-feira da Senhora do Socorro"},"Peso da Régua":{"date":"2027-08-16","reason":"Nossa Senhora do Socorro"},"Ribeira de Pena":{"date":"2027-08-16","reason":"Nossa Senhora do Socorro"},"São Roque do Pico":{"date":"2027-08-16","reason":"São Roque"},"Vila Viçosa":{"date":"2027-08-16","reason":"Nascimento de Couto Jardim"},"Coruche":{"date":"2027-08-17","reason":"Nossa Senhora do Castelo"},"Esposende":{"date":"2027-08-19","reason":"Elevação à categoria de vila"},"Albufeira":{"date":"2027-08-20","reason":"Foral de D. Manuel I"},"Alcobaça":{"date":"2027-08-20","reason":"São Bernardo"},"Sátão":{"date":"2027-08-20","reason":"São Bernardo"},"Viana do Castelo":{"date":"2027-08-20","reason":"Nossa Senhora da Agonia"},"Funchal":{"date":"2027-08-21","reason":"Elevação a cidade"},"Bragança":{"date":"2027-08-22","reason":"Nossa Senhora das Graças"},"Vila Velha de Ródão":{"date":"2027-08-23","reason":"Nossa Senhora da Alagada"},"Baião":{"date":"2027-08-24","reason":"São Bartolomeu"},"Ponte da Barca":{"date":"2027-08-24","reason":"São Bartolomeu"},"Vila Flor":{"date":"2027-08-24","reason":"São Bartolomeu"},"Penalva do Castelo":{"date":"2027-08-25","reason":"São Genésio"},"Pinhel":{"date":"2027-08-25","reason":"Elevação a cidade"},"Barrancos":{"date":"2027-08-28","reason":"Festa de Nossa Senhora da Conceição"},"Aljezur":{"date":"2027-08-29","reason":"Banho Santo"},"Carrazeda de Ansiães":{"date":"2027-08-31","reason":"Dia do Município"},"Silves":{"date":"2027-09-03","reason":"Conquista da cidade aos mouros"},"Povoação":{"date":"2027-09-06","reason":"Nossa Senhora Mãe de Deus"},"Arganil":{"date":"2027-09-07","reason":"Nossa Senhora do Mont'Alto"},"Faro":{"date":"2027-09-07","reason":"Elevação a cidade"},"Vendas Novas":{"date":"2027-09-07","reason":"Elevação a município"},"Lagoa (Algarve)":{"date":"2027-09-08","reason":"Nossa Senhora da Luz"},"Lamego":{"date":"2027-09-08","reason":"Nossa Senhora dos Remédios"},"Mangualde":{"date":"2027-09-08","reason":"Nossa Senhora do Castelo"},"Marco de Canaveses":{"date":"2027-09-08","reason":"Nossa Senhora do Castelinho"},"Marvão":{"date":"2027-09-08","reason":"Nossa Senhora da Estrela"},"Montemor-o-Velho":{"date":"2027-09-08","reason":"Nossa Senhora da Vitória"},"Murtosa":{"date":"2027-09-08","reason":"Nossa Senhora da Natividade"},"Nazaré":{"date":"2027-09-08","reason":"Nossa Senhora da Nazaré"},"Odemira":{"date":"2027-09-08","reason":"Nossa Senhora da Piedade"},"Ourique":{"date":"2027-09-08","reason":"Nossa Senhora da Cola"},"Ponta do Sol":{"date":"2027-09-08","reason":"Nossa Senhora da Luz"},"Sabrosa":{"date":"2027-09-08","reason":"Nossa Senhora do Rosário"},"Alcoutim":{"date":"2027-09-10","reason":"Festas de Alcoutim"},"Amadora":{"date":"2027-09-11","reason":"Criação do município"},"Moita":{"date":"2027-09-14","reason":"Festas em Honra de Nossa Senhora da Boa Viagem"},"Fundão":{"date":"2027-09-15","reason":"Santa Luzia"},"Setúbal":{"date":"2027-09-15","reason":"Nascimento de Bocage"},"Tondela":{"date":"2027-09-16","reason":"Santa Eufémia"},"Vila de Rei":{"date":"2027-09-19","reason":"Recebimento do foral de D. Dinis"},"Ponte de Lima":{"date":"2027-09-20","reason":"Nossa Senhora das Dores"},"Sever do Vouga":{"date":"2027-09-21","reason":"São Mateus"},"Soure":{"date":"2027-09-21","reason":"São Mateus"},"Viseu":{"date":"2027-09-21","reason":"São Mateus"},"Sardoal":{"date":"2027-09-22","reason":"Elevação à categoria de vila"},"Cabeceiras de Basto":{"date":"2027-09-29","reason":"São Miguel Arcanjo"},"Fornos de Algodres":{"date":"2027-09-29","reason":"São Miguel Arcanjo"},"Penela":{"date":"2027-09-29","reason":"São Miguel Arcanjo"},"Resende":{"date":"2027-09-29","reason":"São Miguel Arcanjo"},"Tarouca":{"date":"2027-09-29","reason":"São Miguel Arcanjo"},"Vila Nova de Cerveira":{"date":"2027-10-01","reason":"Foral de D. Dinis, em 1321"},"Câmara de Lobos":{"date":"2027-10-04","reason":"Criação do município"},"Gondomar":{"date":"2027-10-04","reason":"Nossa Senhora do Rosário"},"Vieira do Minho":{"date":"2027-10-04","reason":"Feira da Ladra"},"Oliveira de Frades":{"date":"2027-10-07","reason":"Restauração do município"},"Oliveira do Hospital":{"date":"2027-10-07","reason":"Recebimento da notícia da Implantação da República"},"São João da Madeira":{"date":"2027-10-11","reason":"Criação do concelho, em 1926"},"Mogadouro":{"date":"2027-10-15","reason":"Feira dos Gorazes"},"Covilhã":{"date":"2027-10-20","reason":"Elevação a cidade"},"Terras de Bouro":{"date":"2027-10-20","reason":"Foral de D. Manuel I"},"Grândola":{"date":"2027-10-22","reason":"Foral de D. João III, em 1544"},"Lagos":{"date":"2027-10-27","reason":"São Gonçalo de Lagos"},"Boticas":{"date":"2027-11-06","reason":"Criação do município"},"Paços de Ferreira":{"date":"2027-11-06","reason":"Criação do município"},"Rio Maior":{"date":"2027-11-06","reason":"Criação do município"},"Valpaços":{"date":"2027-11-06","reason":"Criação do município"},"Alijó":{"date":"2027-11-11","reason":"São Martinho"},"Mêda":{"date":"2027-11-11","reason":"São Martinho"},"Penafiel":{"date":"2027-11-11","reason":"São Martinho"},"Pombal":{"date":"2027-11-11","reason":"São Martinho"},"Torres Vedras":{"date":"2027-11-11","reason":"São Martinho"},"Odivelas":{"date":"2027-11-19","reason":"Criação do município"},"Trofa":{"date":"2027-11-19","reason":"Criação do município"},"Gavião":{"date":"2027-11-23","reason":"Recebimento do foral manuelino"},"Entroncamento":{"date":"2027-11-24","reason":"Criação do município"},"Sines":{"date":"2027-11-24","reason":"Elevação a vila"},"Calheta (São Jorge)":{"date":"2027-11-25","reason":"Santa Catarina"},"Guarda":{"date":"2027-11-27","reason":"Foral de D. Sancho I"},"Mesão Frio":{"date":"2027-11-30","reason":"Santo André"},"Portimão":{"date":"2027-12-11","reason":"Elevação a cidade"}};
+
+const municipalityDistrict = Object.fromEntries(
+  Object.entries(districtMunicipalities).flatMap(([district, names]) =>
+    names.map(name => [name, district])
+  )
+);
+const municipalityAliases = {
+  "Calheta (Açores)": "Calheta (São Jorge)",
+  "Lagoa (São Miguel)": "Lagoa (Açores)",
+  "Vila da Praia da Vitória": "Praia da Vitória"
+};
+let selectedDistrict='', selectedMunicipality='';
+const fmt=(d)=>new Intl.DateTimeFormat('pt-PT',{day:'numeric',month:'long'}).format(d);
+const key=(y,m,d)=>`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+function loadDistricts(){
+ $('district').innerHTML='<option value="">Selecione o distrito</option>'+districts.map(d=>`<option value="${d}">${d}</option>`).join('');
+ $('status').textContent='Escolha o distrito e, depois, o concelho.';
+}
+function loadMunicipalities(d){
+ const sel=$('municipality');
+ const list=(districtMunicipalities[d]||[]).slice().sort((a,b)=>a.localeCompare(b,'pt'));
+ sel.innerHTML='<option value="">Selecione o concelho</option>'+list.map(x=>`<option value="${x.replaceAll('&','&amp;').replaceAll('"','&quot;')}">${x}</option>`).join('');
+ sel.disabled=list.length===0;
+ $('status').textContent=list.length ? 'Selecione o concelho onde trabalha.' : 'Não foram encontrados concelhos para esta região.';
+}
+function getMunicipalHoliday(municipality){
+ const lookup = municipalityAliases[municipality] || municipality;
+ const item=municipalHolidays[lookup] || municipalHolidays[municipality];
+ return item?{date:item.date,name:item.reason,kind:'municipal'}:null;
+}
+function getSelectedRegionKey(){
+ return selectedDistrict==='Açores' ? 'Região Autónoma dos Açores' :
+        selectedDistrict==='Madeira' ? 'Região Autónoma da Madeira' : selectedDistrict;
+}
+function getHolidays(){
+ const h={...national,...optionalHolidays};
+ const region=regional[getSelectedRegionKey()]||{};Object.assign(h,region);
+ const mh=getMunicipalHoliday(selectedMunicipality);if(mh)h[mh.date]=`${mh.name} (feriado municipal)`;
+ return h;
+}
+function getSuggestedDays(holidays){
+ const suggestions=new Set();
+ // Marca dias úteis adjacentes a um feriado que, combinados com o fim de semana, criam pelo menos quatro dias consecutivos.
+ for(const date of Object.keys(holidays)){
+   const d=new Date(date+'T12:00:00');const dow=d.getDay();
+   if(dow===4){const x=new Date(d);x.setDate(x.getDate()+1);if(x.getDay()===5)suggestions.add(key(x.getFullYear(),x.getMonth(),x.getDate()));}
+   if(dow===2){const x=new Date(d);x.setDate(x.getDate()-1);if(x.getDay()===1)suggestions.add(key(x.getFullYear(),x.getMonth(),x.getDate()));}
+   if(dow===3){for(const delta of [-1,1]){const x=new Date(d);x.setDate(x.getDate()+delta);if(x.getDay()>=1&&x.getDay()<=5)suggestions.add(key(x.getFullYear(),x.getMonth(),x.getDate()));}}
+ }
+ // O Natal de 2027 e o Ano Novo de 2028 permitem um bloco alargado com cinco dias úteis de férias.
+ ['2027-12-27','2027-12-28','2027-12-29','2027-12-30','2027-12-31'].forEach(x=>suggestions.add(x));
+ return [...suggestions].filter(x=>!holidays[x]&&new Date(x+'T12:00:00').getDay()!==0&&new Date(x+'T12:00:00').getDay()!==6).sort();
+}
+function render(){
+ if(!selectedDistrict||!selectedMunicipality)return;
+ const holidays=getHolidays(),leave=getSuggestedDays(holidays);
+ const mh=getMunicipalHoliday(selectedMunicipality);
+ const holidayCount=Object.keys(holidays).length;
+ $('summary').innerHTML=`Calendário de <strong>${selectedMunicipality}</strong> (${selectedDistrict}). Estão assinalados <strong>${holidayCount} datas de feriado</strong>${mh?`, incluindo o feriado municipal de ${mh.name} (${fmt(new Date(mh.date+'T12:00:00'))})`:'.'} <div class="small">O feriado municipal foi identificado na lista de 2027. O Carnaval também é assinalado, mas é facultativo. Os dias amarelos são sugestões de férias junto de feriados e fins de semana.</div>`;
+ let html='';
+ for(let m=0;m<12;m++){
+   const first=new Date(2027,m,1),days=new Date(2027,m+1,0).getDate(),offset=(first.getDay()+6)%7;
+   let cells=weekdays.map(x=>`<div class="dow">${x}</div>`).join('');
+   for(let i=0;i<offset;i++)cells+='<div class="day empty"></div>';
+   for(let d=1;d<=days;d++){
+     const k=key(2027,m,d),date=new Date(2027,m,d),dow=date.getDay(),holiday=holidays[k],isLeave=leave.includes(k),weekend=dow===0||dow===6;
+     let cls='day';if(holiday)cls+=' holiday';else if(isLeave)cls+=' leave';else if(weekend)cls+=' weekend';
+     const title=holiday?`${d} de ${months[m]} — ${holiday}`:isLeave?`${d} de ${months[m]} — dia sugerido para férias`:weekend?`${d} de ${months[m]} — fim de semana`:'';
+     cells+=`<div class="${cls}" ${title?`title="${title.replaceAll('"','&quot;')}"`:''}>${d}${holiday?'<i class="dot"></i>':''}</div>`;
+   }
+   const monthHolidays = Object.entries(holidays)
+     .filter(([date]) => Number(date.slice(5,7)) === m+1)
+     .sort(([a],[b]) => a.localeCompare(b));
+   const holidayList = monthHolidays.length
+     ? `<ul class="month-holidays">${monthHolidays.map(([date,name]) => {
+         const day = Number(date.slice(8,10));
+         const kind = date === (getMunicipalHoliday(selectedMunicipality)?.date) ? 'Municipal' :
+           (optionalHolidays[date] ? 'Facultativo' :
+           (regional[getSelectedRegionKey()]?.[date] ? 'Regional' : 'Nacional'));
+         return `<li><span class="holiday-date">${day}</span><span class="holiday-name">${name}</span><span class="holiday-kind">${kind}</span></li>`;
+       }).join('')}</ul>`
+     : `<p class="month-no-holidays">Sem feriados neste mês.</p>`;
+   html+=`<article class="month"><h2>${months[m]}</h2><div class="grid">${cells}</div>${holidayList}</article>`;
+ }
+ $('calendar').innerHTML=html;
+ const rec=[];
+ for(const date of leave){const d=new Date(date+'T12:00:00');const near=new Date(d);near.setDate(near.getDate()-1);const after=new Date(d);after.setDate(after.getDate()+1);let related='';
+   for(const [hd,hn] of Object.entries(holidays)){const hdate=new Date(hd+'T12:00:00');const diff=Math.round((hdate-d)/(86400000));if(Math.abs(diff)<=1){related=hn;break;}}
+   if(related)rec.push({date,related});
+ }
+ const unique=rec.filter((x,i,a)=>a.findIndex(y=>y.date===x.date)===i);
+ unique.sort((a,b)=>a.date.localeCompare(b.date));
+ $('recommendations').innerHTML=unique.length?unique.map(x=>`<div class="rec"><b>${fmt(new Date(x.date+'T12:00:00'))} — dia sugerido</b>Marcar férias junto de ${x.related.toLowerCase()}.</div>`).join(''):'<div class="rec">Não foram encontradas pontes automáticas para este concelho.</div>';
+ $('status').textContent='Calendário atualizado para 2027.';
+}
+$('district').addEventListener('change',async e=>{selectedDistrict=e.target.value;selectedMunicipality='';$('calendar').innerHTML='';$('recommendations').innerHTML='';$('summary').textContent='Selecione o concelho para apresentar o calendário.';if(selectedDistrict)await loadMunicipalities(selectedDistrict);else{$('municipality').disabled=true;$('municipality').innerHTML='<option>Escolha primeiro o distrito</option>';$('status').textContent='';}});
+$('municipality').addEventListener('change',e=>{selectedMunicipality=e.target.value;render();});
+loadDistricts();
+})();
+</script>
+</body>
+</html>
